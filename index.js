@@ -363,9 +363,13 @@ const RESPONSE_SCHEMA = {
 };
 
 function buildPrompt(articles, recentSources, recentCategories) {
+  // Évite strictement les deux dernières sources si des alternatives fiables existent.
+  const sourcesToAvoid = new Set(recentSources.slice(-2));
+  const hasAlternativeSources = articles.some(article => !sourcesToAvoid.has(article.source));
   const list = articles.map((article, id) => ({
     id,
     source: article.source,
+    source_prioritaire: !hasAlternativeSources || !sourcesToAvoid.has(article.source),
     title: article.title,
     description: article.description,
     date: article.date,
@@ -400,7 +404,7 @@ RÈGLES DE FIABILITÉ ET DE VÉRIFICATION :
 RÈGLES ÉDITORIALES :
 1. Écris en français naturel et clair, même si l'article est en anglais. Conserve les noms propres et les noms de produits.
 2. Ton journalistique neutre, précis et accessible. Pas d'exagération ni de mots comme "incroyable", "choc", "révolution" ou "scandale" sauf si la source les justifie.
-3. À qualité égale, préfère un article dont image_disponible vaut true, et une source différente de celles des dernières publications. Évite de choisir la même categorie que les deux dernières publications si une actualité d'une autre catégorie présente un intérêt comparable. Fais tourner réellement les catégories technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie si les articles disponibles sont moins pertinents ou moins fiables.
+3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. À qualité comparable, choisis parmi les sources variées (BBC Technology, The Verge, TechCrunch, Ars Technica, Wired, Engadget, MIT Technology Review, Numerama, Korben, Frandroid, TechCabal, NASA Science, Space.com, ESO). Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
 4. title : une phrase accrocheuse mais fidèle, 100 caractères maximum, sans émoji.
 5. body : 2 à 4 phrases courtes (environ 250 à 600 caractères) qui commencent par l'information essentielle. N'invente aucun impact. N'inclus ni hashtag, ni lien, ni nom de source.
 6. question : une question simple pour les lecteurs, sans présupposer de fait non confirmé.
