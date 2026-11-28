@@ -725,6 +725,14 @@ async function main() {
     if (!added) break;
   }
 
+  // Filtrage déterministe : écarte les deux dernières sources publiées si d'autres sources sont disponibles.
+  const lastSources = history.slice(-2).map(entry => entry.source).filter(Boolean);
+  const diversifiedArticles = articles.filter(article => !lastSources.includes(article.source));
+  if (diversifiedArticles.length > 0) {
+    console.log(`Diversité des sources : ${articles.length - diversifiedArticles.length} article(s) récent(s) écarté(s) pour éviter de répéter les sources.`);
+    articles.splice(0, articles.length, ...diversifiedArticles);
+  }
+
   if (articles.length === 0) {
     console.log("\nAucune nouvelle actualité à publier (tout a déjà été traité récemment). Fin sans erreur.");
     return;
