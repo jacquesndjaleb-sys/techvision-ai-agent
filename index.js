@@ -44,6 +44,7 @@ const SOURCES = [
   { name: "Korben", url: "https://korben.info/feed" },
   { name: "Frandroid", url: "https://www.frandroid.com/feed" },
   { name: "TechCabal", url: "https://techcabal.com/feed/" },
+  { name: "Neuralink & interfaces cerveau-machine", url: "https://news.google.com/rss/search?q=Neuralink+OR+%22brain-computer+interface%22+OR+%22brain+chip%22&hl=fr&gl=FR&ceid=FR:fr" },
   { name: "NASA Science", url: "https://science.nasa.gov/feed/" },
   { name: "Space.com", url: "https://www.space.com/feeds.xml" },
   { name: "European Southern Observatory", url: "https://www.eso.org/public/blog/feed/" }
@@ -254,6 +255,7 @@ function classifyCategory(article) {
   if (/cybersecurite|piratage|hacker|rancongiciel|ransomware|phishing|donnees personnelles|faille de securite|malware/.test(text)) return "cybersecurite";
   if (/galaxie|etoile|exoplanete|asteroide|comete|trou noir|nebuleuse|voie lactee|supernova|cosmologie|univers observable/.test(text)) return "astronomie";
   if (/nasa|esa |mission spatiale|sonde spatiale|fusee|lune|mars|satellite|orbite|exploration spatiale|station spatiale/.test(text)) return "espace";
+  if (/neuralink|interface cerveau|cerveau.machine|brain.computer|implant cerebral|neurotechnolog|neurone|neuroscien|decodage neural/.test(text)) return "sciences";
   if (/decouverte scientifique|physique|biologie|genetique|cellule|fossile|climat|ocean|medecine|recherche scientifique|scientifique/.test(text)) return "sciences";
   return "technologie";
 }
@@ -537,7 +539,7 @@ RÈGLES DE FIABILITÉ ET DE VÉRIFICATION :
 RÈGLES ÉDITORIALES :
 1. Écris en français naturel et clair, même si l'article est en anglais. Conserve les noms propres et les noms de produits.
 2. Ton journalistique neutre, précis et accessible. Pas d'exagération ni de mots comme "incroyable", "choc", "révolution" ou "scandale" sauf si la source les justifie.
-3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. À qualité comparable, choisis parmi les sources variées (BBC Technology, The Verge, TechCrunch, Ars Technica, Wired, Engadget, MIT Technology Review, Numerama, Korben, Frandroid, TechCabal, NASA Science, Space.com, ESO). Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
+3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. À qualité comparable, choisis parmi les sources variées (BBC Technology, The Verge, TechCrunch, Ars Technica, Wired, Engadget, MIT Technology Review, Numerama, Korben, Frandroid, TechCabal, Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO). Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
 4. title : une phrase accrocheuse mais fidèle, 100 caractères maximum, sans émoji.
 5. body : 2 à 4 phrases courtes (environ 250 à 600 caractères) qui commencent par l'information essentielle. N'invente aucun impact. N'inclus ni hashtag, ni lien, ni nom de source.
 6. question : une question simple pour les lecteurs, sans présupposer de fait non confirmé.
