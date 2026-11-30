@@ -265,6 +265,50 @@ function isPrimaryScientificSource(url) {
 }
 
 // ---------------------------------------------------------------------------
+// Visuel éditorial : photo recadrée + titre intégré
+// ---------------------------------------------------------------------------
+
+function escapeSvg(value) {
+  return String(value || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function wrapHeadline(text, maxChars = 34, maxLines = 3) {
+  const words = String(text || "").trim().split(/\\s+/);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? line + " " + word : word;
+    if (next.length > maxChars && line) { lines.push(line); line = word; }
+    else line = next;
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = truncate(lines[maxLines - 1], maxChars - 1) + "…";
+  }
+  return lines;
+}
+
+async function addEditorialText(image, headline, source) {
+  if (!image) return null;
+  try {
+    const sharp = require("sharp");
+    const width = 1200, height = 630;
+    const lines = wrapHeadline(headline, 34, 3);
+    const fontSize = lines.length > 2 ? 48 : 56;
+    const firstY = height - 190 - (lines.length - 1) * 62;
+    const headlineSvg = lines.map((line, i) => `<text x="68" y="${firstY + i * 62}" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="#fff">${escapeSvg(line)}</text>`).join("");
+    const overlay = Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".04"/><stop offset=".4" stop-color="#000" stop-opacity=".10"/><stop offset="1" stop-color="#000" stop-opacity=".84"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#shade)"/><rect x="68" y="48" width="9" height="42" rx="4" fill="#20b8ff"/><text x="94" y="78" font-family="Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="2" fill="#fff">TECHVISION</text>${headlineSvg}<text x="68" y="585" font-family="Arial, sans-serif" font-size="22" fill="#eee">${escapeSvg(source)}</text></svg>`);
+    const buffer = await sharp(image.buffer).resize(width, height, { fit: "cover", position: "attention" }).composite([{ input: overlay }]).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
+    console.log("Visuel éditorial créé avec titre intégré.");
+    return { ...image, buffer, type: "image/jpeg", extension: "jpg" };
+  } catch (error) {
+    console.error(`Création du texte sur l'image impossible : ${error.message}`);
+    return image;
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Images
 // ---------------------------------------------------------------------------
 
@@ -762,10 +806,12 @@ async function main() {
   const image = await resolveImage(article);
 
   const post = buildPost(result, article);
-  saveOutputs(post, article, image);
+  console.log("\nÉtape 3b : Création du visuel éditorial...");
+  const editorialImage = await addEditorialText(image, result.title, article.source);
+  saveOutputs(post, article, editorialImage);
 
   console.log("\nÉtape 4 : Publication Facebook...");
-  const facebookId = await publishToFacebook(post, article, image);
+  const facebookId = await publishToFacebook(post, article, editorialImage);
 
   history.push({
     link: article.link,
