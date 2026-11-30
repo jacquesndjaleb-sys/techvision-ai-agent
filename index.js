@@ -290,55 +290,97 @@ function wrapHeadline(text, maxChars = 34, maxLines = 3) {
 }
 
 function makeVisualHeadline(headline) {
-  let text = String(headline || "").replace(/[“”"']/g, "").replace(/\\s+/g, " ").trim();
-  // Évite les titres longs qui ressemblent à un copier-coller de flux RSS.
-  const words = text.split(" ");
-  if (words.length > 9) {
-    text = words.slice(0, 8).join(" ");
-    if (!/[.!?]$/.test(text)) text += "…";
+  let text = String(headline || "")
+    .replace(/[“”«»"'']/g, "")
+    .replace(/\\s+/g, " ")
+    .replace(/^[—–:;,.!?\\s]+|[—–:;,.!?\\s]+$/g, "")
+    .trim();
+
+  // Filet de sécurité : conserver une accroche courte sans couper au milieu d'un mot.
+  const words = text.split(" ").filter(Boolean);
+  while ((words.length > 6 || words.join(" ").length > 42) && words.length > 3) {
+    words.pop();
   }
-  return text;
+  return words.join(" ");
 }
 
-async function addEditorialText(image, headline, source) {
+function getVisualTheme(category) {
+  const themes = {
+    technologie: { accent: "#26c6ff", soft: "#a8eaff", label: "TECHNOLOGIE" },
+    cybersecurite: { accent: "#ff647c", soft: "#ffc0ca", label: "CYBERSÉCURITÉ" },
+    sciences: { accent: "#ffc45c", soft: "#ffe3a6", label: "SCIENCES" },
+    astronomie: { accent: "#b69aff", soft: "#dfd2ff", label: "ASTRONOMIE" },
+    espace: { accent: "#4de0d0", soft: "#b6fff5", label: "ESPACE" }
+  };
+  return themes[category] || themes.technologie;
+}
+
+async function addEditorialText(image, headline, source, visualHeadline = "") {
   if (!image) return null;
   try {
     const sharp = require("sharp");
     const width = 1200, height = 630;
-    const visualTitle = makeVisualHeadline(headline);
-    const lines = wrapHeadline(visualTitle, 30, 3);
-    const fontSize = lines.length > 2 ? 48 : 56;
-    const lineGap = Math.round(fontSize * 1.18);
-    const titleStartY = 430 - (lines.length - 1) * lineGap;
+    const visualTitle = makeVisualHeadline(visualHeadline || headline);
+    const lines = wrapHeadline(visualTitle.toUpperCase(), 25, 2);
+    const fontSize = lines.length > 1 ? 58 : 68;
+    const lineGap = Math.round(fontSize * 1.12);
+    const titleStartY = 492 - (lines.length - 1) * lineGap;
     const headlineSvg = lines.map((line, i) =>
-      `<text x="76" y="${titleStartY + i * lineGap}" font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="800" fill="#ffffff" letter-spacing="-0.7">${escapeSvg(line)}</text>`
+      `<text x="78" y="${titleStartY + i * lineGap}" font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="800" fill="#ffffff" letter-spacing="-1.2" stroke="#07111d" stroke-opacity=".22" stroke-width="1.5" paint-order="stroke">${escapeSvg(line)}</text>`
     ).join("");
-    const category = classifyCategory({ title: headline, description: "" }).toUpperCase().replace(/_/g, " ");
+
+    const category = classifyCategory({ title: headline, description: "" });
+    const theme = getVisualTheme(category);
+    const safeSource = truncate(String(source || "TechVision").toUpperCase(), 34);
     const overlay = Buffer.from(`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07111d" stop-opacity="0"/><stop offset=".38" stop-color="#07111d" stop-opacity=".50"/><stop offset="1" stop-color="#050a12" stop-opacity=".94"/></linearGradient>
-        <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#13b8ff"/><stop offset="1" stop-color="#1374ff"/></linearGradient>
-        <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(920 80) rotate(90) scale(440 540)" gradientUnits="userSpaceOnUse"><stop stop-color="#087bff" stop-opacity=".23"/><stop offset="1" stop-color="#087bff" stop-opacity="0"/></radialGradient>
+        <linearGradient id="leftShade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#030812" stop-opacity=".88"/>
+          <stop offset=".48" stop-color="#030812" stop-opacity=".54"/>
+          <stop offset="1" stop-color="#030812" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#030812" stop-opacity="0"/>
+          <stop offset="1" stop-color="#030812" stop-opacity=".82"/>
+        </linearGradient>
+        <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="${theme.accent}"/>
+          <stop offset="1" stop-color="${theme.accent}" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="photoGlow" cx="1" cy=".15" r=".9">
+          <stop offset="0" stop-color="${theme.accent}" stop-opacity=".16"/>
+          <stop offset="1" stop-color="${theme.accent}" stop-opacity="0"/>
+        </radialGradient>
       </defs>
-      <rect width="1200" height="630" fill="#07111d" opacity=".12"/>
-      <rect width="1200" height="630" fill="url(#glow)"/>
-      <rect y="210" width="1200" height="420" fill="url(#bottom)"/>
-      <rect x="0" y="0" width="1200" height="5" fill="url(#edge)" opacity=".85"/>
-      <rect x="68" y="48" width="8" height="42" rx="4" fill="#20b8ff"/>
-      <text x="94" y="78" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="3" fill="#fff">TECHVISION</text>
-      <rect x="76" y="326" width="7" height="40" rx="3" fill="#20b8ff"/>
-      <text x="98" y="352" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="2.4" fill="#7bd7ff">${escapeSvg(category)}</text>
+      <rect width="1200" height="630" fill="url(#photoGlow)"/>
+      <rect width="1200" height="630" fill="url(#leftShade)"/>
+      <rect y="330" width="1200" height="300" fill="url(#bottomShade)"/>
+      <rect x="0" y="0" width="1200" height="5" fill="url(#accentLine)"/>
+
+      <rect x="72" y="54" width="4" height="38" rx="2" fill="${theme.accent}"/>
+      <text x="92" y="82" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="800" letter-spacing="3.2" fill="#ffffff">TECHVISION</text>
+      <rect x="72" y="354" width="190" height="34" rx="17" fill="#07111d" fill-opacity=".70" stroke="${theme.accent}" stroke-opacity=".8"/>
+      <circle cx="91" cy="371" r="5" fill="${theme.accent}"/>
+      <text x="106" y="377" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.6" fill="${theme.soft}">${escapeSvg(theme.label)}</text>
+
       ${headlineSvg}
-      <line x1="76" y1="548" x2="1124" y2="548" stroke="#ffffff" stroke-opacity=".24"/>
-      <text x="76" y="588" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="500" fill="#e8edf5">${escapeSvg(source)}</text>
-      <text x="1124" y="588" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2" fill="#80cfff">ACTUALITÉ</text>
+
+      <rect x="78" y="548" width="1044" height="1" fill="#ffffff" fill-opacity=".30"/>
+      <text x="78" y="585" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" letter-spacing="1.1" fill="#f1f5fa">${escapeSvg(safeSource)}</text>
+      <text x="1122" y="585" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="${theme.soft}">L'ESSENTIEL</text>
     </svg>`);
+
     const buffer = await sharp(image.buffer)
+      .rotate()
       .resize(width, height, { fit: "cover", position: "attention" })
+      .modulate({ saturation: 1.12, brightness: 1.025 })
+      .linear(1.045, -5)
+      .sharpen({ sigma: 0.8, m1: 0.6, m2: 1.2 })
       .composite([{ input: overlay }])
-      .jpeg({ quality: 90, mozjpeg: true })
+      .jpeg({ quality: 92, mozjpeg: true })
       .toBuffer();
-    console.log("Visuel éditorial TechVision V2 créé : titre raccourci, contraste cinématique, identité et catégorie.");
+
+    console.log(`Visuel éditorial TechVision V3 créé : accroche courte, thème ${category}, photo mise en valeur.`);
     return { ...image, buffer, type: "image/jpeg", extension: "jpg" };
   } catch (error) {
     console.error(`Création du visuel éditorial impossible : ${error.message}`);
@@ -439,9 +481,10 @@ const RESPONSE_SCHEMA = {
     title: { type: "STRING" },
     body: { type: "STRING" },
     question: { type: "STRING" },
-    hashtags: { type: "ARRAY", items: { type: "STRING" } }
+    hashtags: { type: "ARRAY", items: { type: "STRING" } },
+    visual_headline: { type: "STRING" }
   },
-  required: ["blocked", "reason", "article_id", "title", "body", "question", "hashtags"]
+  required: ["blocked", "reason", "article_id", "title", "body", "question", "hashtags", "visual_headline"]
 };
 
 function buildPrompt(articles, recentSources, recentCategories) {
@@ -493,6 +536,13 @@ RÈGLES ÉDITORIALES :
 7. hashtags : 3 à 5 hashtags précis, sans espace, sans sensationnalisme.
 8. article_id : l'identifiant exact de l'article choisi.
 
+RÈGLES SPÉCIALES POUR L'IMAGE :
+1. visual_headline : crée une accroche éditoriale indépendante du titre du post, de 3 à 6 mots, idéalement 18 à 36 caractères, maximum 42 caractères.
+2. L'accroche doit être concrète, visuelle et immédiatement compréhensible en un regard. Privilégie un sujet + une action : "CYGNUS XL REJOINT L'ISS", "UNE NOUVELLE EXOPLANÈTE DÉTECTÉE", "UNE FAILLE DANS LE SYSTÈME".
+3. Ne copie pas le titre RSS et ne le tronque pas mécaniquement. Reformule sans ajouter de fait, de chiffre, de promesse ni de détail absent de la source.
+4. Évite les phrases longues, les points de suspension, les formulations vagues et le sensationnalisme. Le rendu graphique transformera le texte en capitales.
+5. Pour une publication bloquée, visual_headline doit être une chaîne vide.
+
 Réponds uniquement avec l'objet JSON demandé.`;
 }
 
@@ -522,11 +572,12 @@ async function askGemini(prompt, articleCount) {
 
 CORRECTION OBLIGATOIRE : ta réponse précédente était incomplète.
 Retourne maintenant un objet JSON complet avec EXACTEMENT ces clés :
-blocked, reason, article_id, title, body, question, hashtags.
-Pour une publication normale, blocked doit être false et body doit contenir le texte complet (2 à 4 phrases).
+blocked, reason, article_id, title, body, question, hashtags, visual_headline.
+Pour une publication normale, blocked doit être false, body doit contenir le texte complet (2 à 4 phrases) et visual_headline une accroche courte de 3 à 6 mots.
+Pour une publication bloquée, visual_headline doit être une chaîne vide.
 Ne laisse aucun champ absent, null ou vide, sauf reason qui peut être une chaîne vide.
 Exemple de structure :
-{"blocked":false,"reason":"","article_id":0,"title":"Titre fidèle","body":"Texte complet de la publication.","question":"Qu'en pensez-vous ?","hashtags":["#Tech","#IA","#Innovation"]}
+{"blocked":false,"reason":"","article_id":0,"title":"Titre fidèle","body":"Texte complet de la publication.","question":"Qu'en pensez-vous ?","hashtags":["#Tech","#IA","#Innovation"],"visual_headline":"UNE NOUVELLE AVANCÉE SCIENTIFIQUE"}
 Ne retourne aucun commentaire ni bloc Markdown.`
           : "";
 
@@ -619,6 +670,12 @@ function validateResult(result, articleCount) {
     }
   }
   if (!Array.isArray(result.hashtags)) fail("hashtags doit être un tableau.");
+  if (typeof result.visual_headline !== "string" || !result.visual_headline.trim()) {
+    fail("visual_headline doit être une accroche courte pour l'image.");
+  }
+  if (result.visual_headline.trim().split(/\\s+/).length > 7 || result.visual_headline.trim().length > 48) {
+    fail("visual_headline est trop longue pour le visuel.");
+  }
 }
 
 function formatHashtags(hashtags = []) {
@@ -845,7 +902,7 @@ async function main() {
 
   const post = buildPost(result, article);
   console.log("\nÉtape 3b : Création du visuel éditorial...");
-  const editorialImage = await addEditorialText(image, result.title, article.source);
+  const editorialImage = await addEditorialText(image, result.title, article.source, result.visual_headline);
   saveOutputs(post, article, editorialImage);
 
   console.log("\nÉtape 4 : Publication Facebook...");
@@ -860,7 +917,7 @@ async function main() {
     published: Boolean(facebookId)
   });
   saveHistory(history);
-  writeStepSummary(post, image, facebookId);
+  writeStepSummary(post, editorialImage, facebookId);
 
   console.log("\n======================================");
   console.log("PUBLICATION PRÉPARÉE");
