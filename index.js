@@ -292,8 +292,8 @@ function wrapHeadline(text, maxChars = 34, maxLines = 3) {
 function makeVisualHeadline(headline) {
   let text = String(headline || "")
     .replace(/[“”«»"'']/g, "")
-    .replace(/\\s+/g, " ")
-    .replace(/^[—–:;,.!?\\s]+|[—–:;,.!?\\s]+$/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/^[—–:;,.!?\s]+|[—–:;,.!?\s]+$/g, "")
     .trim();
 
   // Filet de sécurité : conserver une accroche courte sans couper au milieu d'un mot.
