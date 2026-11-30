@@ -273,7 +273,7 @@ function escapeSvg(value) {
 }
 
 function wrapHeadline(text, maxChars = 34, maxLines = 3) {
-  const words = String(text || "").trim().split(/\\s+/);
+  const words = String(text || "").trim().split(/\s+/);
   const lines = [];
   let line = "";
   for (const word of words) {
