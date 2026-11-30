@@ -289,21 +289,59 @@ function wrapHeadline(text, maxChars = 34, maxLines = 3) {
   return lines;
 }
 
+function makeVisualHeadline(headline) {
+  let text = String(headline || "").replace(/[“”"']/g, "").replace(/\\s+/g, " ").trim();
+  // Évite les titres longs qui ressemblent à un copier-coller de flux RSS.
+  const words = text.split(" ");
+  if (words.length > 9) {
+    text = words.slice(0, 8).join(" ");
+    if (!/[.!?]$/.test(text)) text += "…";
+  }
+  return text;
+}
+
 async function addEditorialText(image, headline, source) {
   if (!image) return null;
   try {
     const sharp = require("sharp");
     const width = 1200, height = 630;
-    const lines = wrapHeadline(headline, 34, 3);
+    const visualTitle = makeVisualHeadline(headline);
+    const lines = wrapHeadline(visualTitle, 30, 3);
     const fontSize = lines.length > 2 ? 48 : 56;
-    const firstY = height - 190 - (lines.length - 1) * 62;
-    const headlineSvg = lines.map((line, i) => `<text x="68" y="${firstY + i * 62}" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="#fff">${escapeSvg(line)}</text>`).join("");
-    const overlay = Buffer.from(`<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".04"/><stop offset=".4" stop-color="#000" stop-opacity=".10"/><stop offset="1" stop-color="#000" stop-opacity=".84"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#shade)"/><rect x="68" y="48" width="9" height="42" rx="4" fill="#20b8ff"/><text x="94" y="78" font-family="Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="2" fill="#fff">TECHVISION</text>${headlineSvg}<text x="68" y="585" font-family="Arial, sans-serif" font-size="22" fill="#eee">${escapeSvg(source)}</text></svg>`);
-    const buffer = await sharp(image.buffer).resize(width, height, { fit: "cover", position: "attention" }).composite([{ input: overlay }]).jpeg({ quality: 88, mozjpeg: true }).toBuffer();
-    console.log("Visuel éditorial créé avec titre intégré.");
+    const lineGap = Math.round(fontSize * 1.18);
+    const titleStartY = 430 - (lines.length - 1) * lineGap;
+    const headlineSvg = lines.map((line, i) =>
+      `<text x="76" y="${titleStartY + i * lineGap}" font-family="Arial, Helvetica, sans-serif" font-size="${fontSize}" font-weight="800" fill="#ffffff" letter-spacing="-0.7">${escapeSvg(line)}</text>`
+    ).join("");
+    const category = classifyCategory({ title: headline, description: "" }).toUpperCase().replace(/_/g, " ");
+    const overlay = Buffer.from(`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07111d" stop-opacity="0"/><stop offset=".38" stop-color="#07111d" stop-opacity=".50"/><stop offset="1" stop-color="#050a12" stop-opacity=".94"/></linearGradient>
+        <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#13b8ff"/><stop offset="1" stop-color="#1374ff"/></linearGradient>
+        <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(920 80) rotate(90) scale(440 540)" gradientUnits="userSpaceOnUse"><stop stop-color="#087bff" stop-opacity=".23"/><stop offset="1" stop-color="#087bff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect width="1200" height="630" fill="#07111d" opacity=".12"/>
+      <rect width="1200" height="630" fill="url(#glow)"/>
+      <rect y="210" width="1200" height="420" fill="url(#bottom)"/>
+      <rect x="0" y="0" width="1200" height="5" fill="url(#edge)" opacity=".85"/>
+      <rect x="68" y="48" width="8" height="42" rx="4" fill="#20b8ff"/>
+      <text x="94" y="78" font-family="Arial, Helvetica, sans-serif" font-size="27" font-weight="700" letter-spacing="3" fill="#fff">TECHVISION</text>
+      <rect x="76" y="326" width="7" height="40" rx="3" fill="#20b8ff"/>
+      <text x="98" y="352" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="2.4" fill="#7bd7ff">${escapeSvg(category)}</text>
+      ${headlineSvg}
+      <line x1="76" y1="548" x2="1124" y2="548" stroke="#ffffff" stroke-opacity=".24"/>
+      <text x="76" y="588" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="500" fill="#e8edf5">${escapeSvg(source)}</text>
+      <text x="1124" y="588" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="2" fill="#80cfff">ACTUALITÉ</text>
+    </svg>`);
+    const buffer = await sharp(image.buffer)
+      .resize(width, height, { fit: "cover", position: "attention" })
+      .composite([{ input: overlay }])
+      .jpeg({ quality: 90, mozjpeg: true })
+      .toBuffer();
+    console.log("Visuel éditorial TechVision V2 créé : titre raccourci, contraste cinématique, identité et catégorie.");
     return { ...image, buffer, type: "image/jpeg", extension: "jpg" };
   } catch (error) {
-    console.error(`Création du texte sur l'image impossible : ${error.message}`);
+    console.error(`Création du visuel éditorial impossible : ${error.message}`);
     return image;
   }
 }
