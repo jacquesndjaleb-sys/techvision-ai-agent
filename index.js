@@ -389,6 +389,64 @@ async function addEditorialText(image, headline, source, visualHeadline = "") {
     return image;
   }
 }
+async function resolveImage(article) {
+  const candidates = [];
+  if (article?.feedImage) candidates.push(article.feedImage);
+
+  // Chercher les images éditoriales de la page article (Open Graph, Twitter, HTML).
+  try {
+    const pageResponse = await fetch(article.link, {
+      headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml" },
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+    });
+    if (pageResponse.ok) {
+      const html = await pageResponse.text();
+      for (const pattern of [
+        /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i,
+        /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i,
+        /<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i,
+        /<meta[^>]+content=["']([^"']+)["'][^>]+name=["']twitter:image["']/i
+      ]) {
+        const match = html.match(pattern);
+        if (match?.[1]) candidates.unshift(match[1]);
+      }
+      for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
+        const tag = match[0];
+        const src = getAttr(tag, "src") || getAttr(tag, "data-src") || getAttr(tag, "data-lazy-src");
+        if (src) candidates.push(src);
+      }
+    }
+  } catch (error) {
+    console.warn(`Impossible de lire la page de l'article pour extraire les images : ${error.message}`);
+  }
+
+  const unique = [...new Set(candidates
+    .map(url => { try { return new URL(url, article.link).href; } catch { return ""; } })
+    .filter(isUsableImageUrl))];
+
+  const sharp = require("sharp");
+  for (const url of unique) {
+    try {
+      const response = await fetch(url, {
+        headers: { "User-Agent": USER_AGENT, Accept: "image/avif,image/webp,image/apng,image/*,*/*;q=0.8" },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
+      });
+      if (!response.ok) continue;
+      const buffer = Buffer.from(await response.arrayBuffer());
+      const metadata = await sharp(buffer).metadata();
+      if ((metadata.width || 0) < 900 || (metadata.height || 0) < 450 || (metadata.width || 0) / (metadata.height || 1) < 1.2) {
+        console.log(`Image ignorée (résolution ou format insuffisant) : ${metadata.width}x${metadata.height}`);
+        continue;
+      }
+      console.log(`Image utilisable trouvée : ${metadata.width}x${metadata.height}`);
+      return { buffer, type: "image/jpeg", extension: "jpg", url };
+    } catch (error) {
+      console.warn(`Image candidate ignorée : ${error.message}`);
+    }
+  }
+  return null;
+}
+
 function isRetryable(error) {
   return (
     error.retryable === true ||
