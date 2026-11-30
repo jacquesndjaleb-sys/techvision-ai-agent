@@ -328,7 +328,7 @@ async function addEditorialText(image, headline, source, visualHeadline = "") {
     const lineGap = Math.round(fontSize * 1.12);
     const titleStartY = 492 - (lines.length - 1) * lineGap;
     const headlineSvg = lines.map((line, i) =>
-      `<text x="78" y="${titleStartY + i * lineGap}" font-family="DejaVu Sans" font-size="${fontSize}" font-weight="900" fill="#ffffff" letter-spacing="-1.8" stroke="#07111d" stroke-opacity=".22" stroke-width="1.5" paint-order="stroke">${escapeSvg(line)}</text>`
+      `<text x="78" y="${titleStartY + i * lineGap}" font-family="Lato" font-size="${fontSize}" font-weight="900" fill="#ffffff" letter-spacing="-1.8" stroke="#07111d" stroke-opacity=".22" stroke-width="1.5" paint-order="stroke">${escapeSvg(line)}</text>`
     ).join("");
 
     const category = classifyCategory({ title: headline, description: "" });
