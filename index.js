@@ -436,6 +436,14 @@ async function downloadImage(url) {
   if (buffer.length < MIN_IMAGE_BYTES) throw new Error("image trop petite");
   if (buffer.length > MAX_IMAGE_BYTES) throw new Error("image trop lourde");
 
+  const metadata = await require("sharp")(buffer).metadata();
+  if (!metadata.width || !metadata.height || metadata.width < 900 || metadata.height < 450) {
+    throw new Error("résolution insuffisante (minimum 900 × 450 pixels)");
+  }
+  if (metadata.width / metadata.height < 1.2) {
+    throw new Error("format trop vertical pour une publication Facebook 16:9");
+  }
+
   return { url, buffer, type, extension: extensions[type] };
 }
 
@@ -673,7 +681,7 @@ function validateResult(result, articleCount) {
   if (typeof result.visual_headline !== "string" || !result.visual_headline.trim()) {
     fail("visual_headline doit être une accroche courte pour l'image.");
   }
-  if (result.visual_headline.trim().split(/\\s+/).length > 7 || result.visual_headline.trim().length > 48) {
+  if (result.visual_headline.trim().split(/\s+/).length > 7 || result.visual_headline.trim().length > 48) {
     fail("visual_headline est trop longue pour le visuel.");
   }
 }
@@ -897,8 +905,16 @@ async function main() {
   const article = articles[result.article_id];
   console.log(`\nArticle choisi : [${article.source}] ${article.title}`);
 
-  console.log("\nÉtape 3 : Recherche de l'image...");
+  console.log("\nÉtape 3 : Recherche d'une image haute résolution...");
   const image = await resolveImage(article);
+
+  if (!image) {
+    const message = "PUBLICATION BLOQUÉE : aucune image suffisamment nette et adaptée au format Facebook n'a été trouvée.";
+    saveOutputs(message, article, null);
+    console.log(message);
+    console.log("Aucune publication Facebook envoyée : une image de qualité est obligatoire.");
+    return;
+  }
 
   const post = buildPost(result, article);
   console.log("\nÉtape 3b : Création du visuel éditorial...");
