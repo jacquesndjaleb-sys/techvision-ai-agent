@@ -30,6 +30,12 @@ jobs:
         with:
           node-version: 22
 
+      - name: Installer la police Lato pour les visuels
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-lato
+          fc-match Lato
+
       - name: Installer le moteur de traitement des images
         run: npm install --no-save sharp
 
