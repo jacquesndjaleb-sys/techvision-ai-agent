@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Installer le moteur de traitement des images
+        run: npm install --no-save sharp
+
       - name: Exécuter TechVision AI Agent
         run: node index.js
         env:
