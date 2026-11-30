@@ -321,55 +321,55 @@ async function addEditorialText(image, headline, source, visualHeadline = "") {
   if (!image) return null;
   try {
     const sharp = require("sharp");
-    const width = 1200, height = 630;
+    const width = 788, height = 1050;
     const visualTitle = makeVisualHeadline(visualHeadline || headline);
-    const lines = wrapHeadline(visualTitle.toUpperCase(), 25, 2);
-    const fontSize = lines.length > 1 ? 58 : 68;
+    const lines = wrapHeadline(visualTitle.toUpperCase(), 19, 3);
+    const fontSize = lines.length > 2 ? 48 : lines.length > 1 ? 54 : 62;
     const lineGap = Math.round(fontSize * 1.12);
-    const titleStartY = 492 - (lines.length - 1) * lineGap;
+    const titleStartY = 805 - (lines.length - 1) * lineGap;
     const headlineSvg = lines.map((line, i) =>
-      `<text x="78" y="${titleStartY + i * lineGap}" font-family="Lato" font-size="${fontSize}" font-weight="900" fill="#ffffff" letter-spacing="-1.8" stroke="#07111d" stroke-opacity=".22" stroke-width="1.5" paint-order="stroke">${escapeSvg(line)}</text>`
+      `<text x="54" y="${titleStartY + i * lineGap}" font-family="DejaVu Sans" font-size="${fontSize}" font-weight="900" fill="#ffffff" letter-spacing="-1.2" stroke="#07111d" stroke-opacity=".22" stroke-width="1.5" paint-order="stroke">${escapeSvg(line)}</text>`
     ).join("");
 
     const category = classifyCategory({ title: headline, description: "" });
     const theme = getVisualTheme(category);
-    const safeSource = truncate(String(source || "TechVision").toUpperCase(), 34);
+    const safeSource = truncate(String(source || "TechVision").toUpperCase(), 30);
     const overlay = Buffer.from(`<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="leftShade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#030812" stop-opacity=".88"/>
-          <stop offset=".48" stop-color="#030812" stop-opacity=".54"/>
-          <stop offset="1" stop-color="#030812" stop-opacity="0"/>
+        <linearGradient id="leftShade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#030812" stop-opacity=".28"/>
+          <stop offset=".52" stop-color="#030812" stop-opacity=".18"/>
+          <stop offset="1" stop-color="#030812" stop-opacity=".82"/>
         </linearGradient>
         <linearGradient id="bottomShade" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#030812" stop-opacity="0"/>
-          <stop offset="1" stop-color="#030812" stop-opacity=".82"/>
+          <stop offset="1" stop-color="#030812" stop-opacity=".88"/>
         </linearGradient>
         <linearGradient id="accentLine" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stop-color="${theme.accent}"/>
           <stop offset="1" stop-color="${theme.accent}" stop-opacity="0"/>
         </linearGradient>
-        <radialGradient id="photoGlow" cx="1" cy=".15" r=".9">
-          <stop offset="0" stop-color="${theme.accent}" stop-opacity=".16"/>
+        <radialGradient id="photoGlow" cx=".85" cy=".12" r=".9">
+          <stop offset="0" stop-color="${theme.accent}" stop-opacity=".20"/>
           <stop offset="1" stop-color="${theme.accent}" stop-opacity="0"/>
         </radialGradient>
       </defs>
-      <rect width="1200" height="630" fill="url(#photoGlow)"/>
-      <rect width="1200" height="630" fill="url(#leftShade)"/>
-      <rect y="330" width="1200" height="300" fill="url(#bottomShade)"/>
-      <rect x="0" y="0" width="1200" height="5" fill="url(#accentLine)"/>
+      <rect width="${width}" height="${height}" fill="url(#photoGlow)"/>
+      <rect width="${width}" height="${height}" fill="url(#leftShade)"/>
+      <rect y="570" width="${width}" height="480" fill="url(#bottomShade)"/>
+      <rect x="0" y="0" width="${width}" height="5" fill="url(#accentLine)"/>
 
-      <rect x="72" y="54" width="4" height="38" rx="2" fill="${theme.accent}"/>
-      <text x="92" y="82" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="800" letter-spacing="3.2" fill="#ffffff">TECHVISION</text>
-      <rect x="72" y="354" width="190" height="34" rx="17" fill="#07111d" fill-opacity=".70" stroke="${theme.accent}" stroke-opacity=".8"/>
-      <circle cx="91" cy="371" r="5" fill="${theme.accent}"/>
-      <text x="106" y="377" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.6" fill="${theme.soft}">${escapeSvg(theme.label)}</text>
+      <rect x="54" y="58" width="4" height="38" rx="2" fill="${theme.accent}"/>
+      <text x="74" y="86" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="800" letter-spacing="3.2" fill="#ffffff">TECHVISION</text>
+      <rect x="54" y="600" width="230" height="38" rx="19" fill="#07111d" fill-opacity=".72" stroke="${theme.accent}" stroke-opacity=".8"/>
+      <circle cx="74" cy="619" r="5" fill="${theme.accent}"/>
+      <text x="90" y="625" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.2" fill="${theme.soft}">${escapeSvg(theme.label)}</text>
 
       ${headlineSvg}
 
-      <rect x="78" y="548" width="1044" height="1" fill="#ffffff" fill-opacity=".30"/>
-      <text x="78" y="585" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" letter-spacing="1.1" fill="#f1f5fa">${escapeSvg(safeSource)}</text>
-      <text x="1122" y="585" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="2" fill="${theme.soft}">L'ESSENTIEL</text>
+      <rect x="54" y="948" width="680" height="1" fill="#ffffff" fill-opacity=".30"/>
+      <text x="54" y="990" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" letter-spacing="1.1" fill="#f1f5fa">${escapeSvg(safeSource)}</text>
+      <text x="734" y="990" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="${theme.soft}">L'ESSENTIEL</text>
     </svg>`);
 
     const buffer = await sharp(image.buffer)
@@ -382,96 +382,13 @@ async function addEditorialText(image, headline, source, visualHeadline = "") {
       .jpeg({ quality: 92, mozjpeg: true })
       .toBuffer();
 
-    console.log(`Visuel éditorial TechVision V3 créé : accroche courte, thème ${category}, photo mise en valeur.`);
+    console.log(`Visuel éditorial TechVision portrait ${width}x${height} créé : accroche, thème ${category}, photo mise en valeur.`);
     return { ...image, buffer, type: "image/jpeg", extension: "jpg" };
   } catch (error) {
     console.error(`Création du visuel éditorial impossible : ${error.message}`);
     return image;
   }
 }
-
-// ---------------------------------------------------------------------------
-// Images
-// ---------------------------------------------------------------------------
-
-// Récupère l'image principale d'une page (og:image / twitter:image).
-async function getPageImage(pageUrl) {
-  try {
-    const response = await fetch(pageUrl, {
-      headers: { "User-Agent": USER_AGENT, Accept: "text/html,application/xhtml+xml" },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
-    });
-    if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`);
-
-    const html = (await response.text()).slice(0, 400000);
-    const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].map(match => match[0]);
-
-    for (const key of ["og:image:secure_url", "og:image", "twitter:image", "twitter:image:src"]) {
-      for (const meta of metas) {
-        const name = (getAttr(meta, "property") || getAttr(meta, "name")).toLowerCase();
-        const content = getAttr(meta, "content");
-        if (name === key && content) return new URL(content, response.url || pageUrl).href;
-      }
-    }
-  } catch (error) {
-    console.log(`  Page de l'article illisible pour l'image : ${error.message}`);
-  }
-  return "";
-}
-
-async function downloadImage(url) {
-  const response = await fetch(url, {
-    headers: {
-      "User-Agent": USER_AGENT,
-      Accept: "image/jpeg,image/png,image/gif;q=0.9,*/*;q=0.5"
-    },
-    signal: AbortSignal.timeout(IMAGE_TIMEOUT_MS)
-  });
-
-  if (!response.ok) throw new Error(`Erreur HTTP ${response.status}`);
-
-  const type = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-  const extensions = { "image/jpeg": "jpg", "image/jpg": "jpg", "image/png": "png", "image/gif": "gif" };
-  if (!extensions[type]) throw new Error(`format non pris en charge (${type || "inconnu"})`);
-
-  const buffer = Buffer.from(await response.arrayBuffer());
-  if (buffer.length < MIN_IMAGE_BYTES) throw new Error("image trop petite");
-  if (buffer.length > MAX_IMAGE_BYTES) throw new Error("image trop lourde");
-
-  const metadata = await require("sharp")(buffer).metadata();
-  if (!metadata.width || !metadata.height || metadata.width < 900 || metadata.height < 450) {
-    throw new Error("résolution insuffisante (minimum 900 × 450 pixels)");
-  }
-  if (metadata.width / metadata.height < 1.2) {
-    throw new Error("format trop vertical pour une publication Facebook 16:9");
-  }
-
-  return { url, buffer, type, extension: extensions[type] };
-}
-
-// Essaie l'image de la page de l'article (souvent en haute résolution), puis celle du flux.
-async function resolveImage(article) {
-  const pageImage = await getPageImage(article.link);
-  const candidates = [...new Set([pageImage, article.feedImage].filter(isUsableImageUrl))];
-
-  for (const url of candidates) {
-    try {
-      const image = await downloadImage(url);
-      console.log(`Image retenue (${Math.round(image.buffer.length / 1024)} Ko) : ${url}`);
-      return image;
-    } catch (error) {
-      console.log(`Image ignorée (${url}) : ${error.message}`);
-    }
-  }
-
-  console.log("Aucune image exploitable : la publication sera envoyée sans image et sans lien.");
-  return null;
-}
-
-// ---------------------------------------------------------------------------
-// Gemini
-// ---------------------------------------------------------------------------
-
 function isRetryable(error) {
   return (
     error.retryable === true ||
