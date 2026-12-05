@@ -47,7 +47,11 @@ const SOURCES = [
   { name: "The Robot Report", url: "https://www.therobotreport.com/feed/" },
   { name: "Tech Xplore – Robotique", url: "https://techxplore.com/rss-feed/robotics-news/" },
   { name: "SETI Institute – Recherche de vie extraterrestre", url: "https://www.seti.org/rss.xml" },
-  { name: "Futura Sciences – Actualités scientifiques et technologiques", url: "https://www.futura-sciences.com/rss/actualites.xml" }
+  { name: "Futura Sciences – Actualités scientifiques et technologiques", url: "https://www.futura-sciences.com/rss/actualites.xml" },
+  { name: "GEIPAN – Enquêtes officielles sur les PAN (CNES)", url: "https://www.geipan.fr/rss.xml" },
+  { name: "The Black Vault – Archives documentaires OVNI/PAN", url: "https://www.theblackvault.com/documentarchive/feed/" },
+  { name: "OpenMinds – Actualités et enquêtes ufologiques", url: "https://openminds.tv/feed/" },
+  { name: "Liberation Times – Journalisme sur les PAN", url: "https://www.liberationtimes.com/?format=rss" }
 ];
 
 // ---------------------------------------------------------------------------
@@ -253,6 +257,7 @@ function normalizeTitle(title) {
 function classifyCategory(article) {
   const text = normalizeTitle(String(article.title || "") + " " + String(article.description || ""));
   if (/cybersecurite|piratage|hacker|rancongiciel|ransomware|phishing|donnees personnelles|faille de securite|malware/.test(text)) return "cybersecurite";
+  if (/ovni|ufo|uap|pan\b|phenomene aerospatial|phenomene aerien non identifie|geipan|mufon|observation inexpliqu|objet volant non identifi/.test(text)) return "ufologie";
   if (/galaxie|etoile|exoplanete|asteroide|comete|trou noir|nebuleuse|voie lactee|supernova|cosmologie|univers observable/.test(text)) return "astronomie";
   if (/nasa|esa |mission spatiale|sonde spatiale|fusee|lune|mars|satellite|orbite|exploration spatiale|station spatiale/.test(text)) return "espace";
   if (/neuralink|interface cerveau|cerveau.machine|brain.computer|implant cerebral|neurotechnolog|neurone|neuroscien|decodage neural/.test(text)) return "sciences";
@@ -309,6 +314,7 @@ function makeVisualHeadline(headline) {
 function getVisualTheme(category) {
   const themes = {
     technologie: { accent: "#26c6ff", soft: "#a8eaff", label: "TECHNOLOGIE" },
+    ufologie: { accent: "#91b7ff", soft: "#d5e3ff", label: "UFOLOGIE" },
     cybersecurite: { accent: "#ff647c", soft: "#ffc0ca", label: "CYBERSÉCURITÉ" },
     sciences: { accent: "#ffc45c", soft: "#ffe3a6", label: "SCIENCES" },
     astronomie: { accent: "#b69aff", soft: "#dfd2ff", label: "ASTRONOMIE" },
@@ -531,7 +537,7 @@ RÈGLES DE FIABILITÉ ET DE VÉRIFICATION :
 RÈGLES ÉDITORIALES :
 1. Écris en français naturel et clair, même si l'article est en anglais. Conserve les noms propres et les noms de produits.
 2. Ton journalistique neutre, précis et accessible. Pas d'exagération ni de mots comme "incroyable", "choc", "révolution" ou "scandale" sauf si la source les justifie.
-3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. Pour l'actualité technologique généraliste, utilise uniquement BBC Technology, Ars Technica, Wired, Engadget et MIT Technology Review. Les autres flux conservés sont spécialisés : Futura Sciences pour les sciences et technologies, Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO, SARAO et les trois sources dédiées à la robotique, ainsi que SETI Institute. Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
+3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. Pour l'actualité technologique généraliste, utilise uniquement BBC Technology, Ars Technica, Wired, Engadget et MIT Technology Review. Les autres flux conservés sont spécialisés : Futura Sciences pour les sciences et technologies, Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO, SARAO, les trois sources dédiées à la robotique, SETI Institute et les quatre sources d'ufologie (GEIPAN, The Black Vault, OpenMinds et Liberation Times). Pour l'ufologie, distingue toujours les enquêtes officielles, les archives, les témoignages et les analyses journalistiques. Un PAN/OVNI non identifié ne constitue pas une preuve d'origine extraterrestre. Attribue clairement les affirmations à leur source et ne transforme jamais une hypothèse, un témoignage ou une déclaration en fait établi. Un document déclassifié prouve l'existence du document, pas automatiquement l'interprétation qui en est faite. Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie, espace et ufologie. Ne force jamais une catégorie moins pertinente ou moins fiable.
 4. title : une phrase accrocheuse mais fidèle, 100 caractères maximum, sans émoji.
 5. body : 2 à 4 phrases courtes (environ 250 à 600 caractères) qui commencent par l'information essentielle. N'invente aucun impact. N'inclus ni hashtag, ni lien, ni nom de source.
 6. question : une question simple pour les lecteurs, sans présupposer de fait non confirmé.
