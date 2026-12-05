@@ -377,13 +377,30 @@ async function addEditorialText(image, headline, source, visualHeadline = "") {
       <text x="734" y="990" text-anchor="end" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="${theme.soft}">L'ESSENTIEL</text>
     </svg>`);
 
-    const buffer = await sharp(image.buffer)
+    // Fond flou pour remplir le format vertical sans sacrifier les bords de la photo.
+    const background = await sharp(image.buffer)
       .rotate()
       .resize(width, height, { fit: "cover", position: "attention" })
+      .blur(28)
+      .modulate({ saturation: 0.82, brightness: 0.58 })
+      .png()
+      .toBuffer();
+
+    // Photo principale entière : aucune partie n'est coupée ni déformée.
+    const foreground = await sharp(image.buffer)
+      .rotate()
+      .resize(width, height, {
+        fit: "contain",
+        background: { r: 0, g: 0, b: 0, alpha: 0 }
+      })
+      .png()
+      .toBuffer();
+
+    const buffer = await sharp(background)
+      .composite([{ input: foreground, gravity: "centre" }, { input: overlay }])
       .modulate({ saturation: 1.12, brightness: 1.025 })
       .linear(1.045, -5)
       .sharpen({ sigma: 0.8, m1: 0.6, m2: 1.2 })
-      .composite([{ input: overlay }])
       .jpeg({ quality: 92, mozjpeg: true })
       .toBuffer();
 
