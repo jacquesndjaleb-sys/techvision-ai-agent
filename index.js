@@ -46,7 +46,8 @@ const SOURCES = [
   { name: "IEEE Spectrum – Robotique", url: "https://spectrum.ieee.org/feeds/topic/robotics.rss" },
   { name: "The Robot Report", url: "https://www.therobotreport.com/feed/" },
   { name: "Tech Xplore – Robotique", url: "https://techxplore.com/rss-feed/robotics-news/" },
-  { name: "SETI Institute – Recherche de vie extraterrestre", url: "https://www.seti.org/rss.xml" }
+  { name: "SETI Institute – Recherche de vie extraterrestre", url: "https://www.seti.org/rss.xml" },
+  { name: "Futura Sciences – Actualités scientifiques et technologiques", url: "https://www.futura-sciences.com/rss/actualites.xml" }
 ];
 
 // ---------------------------------------------------------------------------
@@ -530,7 +531,7 @@ RÈGLES DE FIABILITÉ ET DE VÉRIFICATION :
 RÈGLES ÉDITORIALES :
 1. Écris en français naturel et clair, même si l'article est en anglais. Conserve les noms propres et les noms de produits.
 2. Ton journalistique neutre, précis et accessible. Pas d'exagération ni de mots comme "incroyable", "choc", "révolution" ou "scandale" sauf si la source les justifie.
-3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. Pour l'actualité technologique généraliste, utilise uniquement BBC Technology, Ars Technica, Wired, Engadget et MIT Technology Review. Les autres flux conservés sont spécialisés : Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO, SARAO et les trois sources dédiées à la robotique, ainsi que SETI Institute. Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
+3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. Pour l'actualité technologique généraliste, utilise uniquement BBC Technology, Ars Technica, Wired, Engadget et MIT Technology Review. Les autres flux conservés sont spécialisés : Futura Sciences pour les sciences et technologies, Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO, SARAO et les trois sources dédiées à la robotique, ainsi que SETI Institute. Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
 4. title : une phrase accrocheuse mais fidèle, 100 caractères maximum, sans émoji.
 5. body : 2 à 4 phrases courtes (environ 250 à 600 caractères) qui commencent par l'information essentielle. N'invente aucun impact. N'inclus ni hashtag, ni lien, ni nom de source.
 6. question : une question simple pour les lecteurs, sans présupposer de fait non confirmé.
