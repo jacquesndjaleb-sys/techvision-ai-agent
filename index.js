@@ -17,7 +17,7 @@ const GEMINI_TIMEOUT_MS = 60000;
 const IMAGE_TIMEOUT_MS = 25000;
 
 const MAX_NEWS_PER_SOURCE = 6;
-const MAX_NEWS_TOTAL = 84;
+const MAX_NEWS_TOTAL = 114;
 const MAX_ARTICLE_AGE_HOURS = Number(process.env.MAX_ARTICLE_AGE_HOURS) || 72;
 const MAX_DESCRIPTION_CHARS = 350;
 
@@ -48,7 +48,10 @@ const SOURCES = [
   { name: "NASA Science", url: "https://science.nasa.gov/feed/" },
   { name: "Space.com", url: "https://www.space.com/feeds.xml" },
   { name: "European Southern Observatory", url: "https://www.eso.org/public/blog/feed/" },
-  { name: "SARAO – Observatoire sud-africain de radioastronomie", url: "https://www.sarao.ac.za/media-releases/feed/" }
+  { name: "SARAO – Observatoire sud-africain de radioastronomie", url: "https://www.sarao.ac.za/media-releases/feed/" },
+  { name: "IEEE Spectrum – Robotique", url: "https://spectrum.ieee.org/feeds/topic/robotics.rss" },
+  { name: "The Robot Report", url: "https://www.therobotreport.com/feed/" },
+  { name: "Tech Xplore – Robotique", url: "https://techxplore.com/rss-feed/robotics-news/" }
 ];
 
 // ---------------------------------------------------------------------------
