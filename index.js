@@ -268,7 +268,7 @@ function classifyCategory(article) {
 // Domaines institutionnels utilisés comme sources scientifiques primaires.
 function isPrimaryScientificSource(url) {
   const host = String(url || "").toLowerCase().replace(/^https?:\/\//, "").split("/")[0];
-  return /(^|\.)((science\.)?nasa\.gov|nasa\.gov|esa\.int|eso\.org|noaa\.gov|usgs\.gov|cern\.ch|sarao\.ac\.za)$/.test(host);
+  return /(^|\.)((science\.)?nasa\.gov|nasa\.gov|esa\.int|eso\.org|noaa\.gov|usgs\.gov|cern\.ch|sarao\.ac\.za|geipan\.fr|cnes-geipan\.fr)$/.test(host);
 }
 
 // ---------------------------------------------------------------------------
