@@ -34,16 +34,10 @@ const USER_AGENT =
 // Une source inaccessible est simplement ignorée : n'hésitez pas à en ajouter.
 const SOURCES = [
   { name: "BBC Technology", url: "https://feeds.bbci.co.uk/news/technology/rss.xml" },
-  { name: "The Verge", url: "https://www.theverge.com/rss/index.xml" },
-  { name: "TechCrunch", url: "https://techcrunch.com/feed/" },
   { name: "Ars Technica", url: "https://feeds.arstechnica.com/arstechnica/index" },
   { name: "Wired", url: "https://www.wired.com/feed/rss" },
   { name: "Engadget", url: "https://www.engadget.com/rss.xml" },
   { name: "MIT Technology Review", url: "https://www.technologyreview.com/feed/" },
-  { name: "Numerama", url: "https://www.numerama.com/feed/" },
-  { name: "Korben", url: "https://korben.info/feed" },
-  { name: "Frandroid", url: "https://www.frandroid.com/feed" },
-  { name: "TechCabal", url: "https://techcabal.com/feed/" },
   { name: "Neuralink & interfaces cerveau-machine", url: "https://news.google.com/rss/search?q=Neuralink+OR+%22brain-computer+interface%22+OR+%22brain+chip%22&hl=fr&gl=FR&ceid=FR:fr" },
   { name: "NASA Science", url: "https://science.nasa.gov/feed/" },
   { name: "Space.com", url: "https://www.space.com/feeds.xml" },
@@ -536,7 +530,7 @@ RÈGLES DE FIABILITÉ ET DE VÉRIFICATION :
 RÈGLES ÉDITORIALES :
 1. Écris en français naturel et clair, même si l'article est en anglais. Conserve les noms propres et les noms de produits.
 2. Ton journalistique neutre, précis et accessible. Pas d'exagération ni de mots comme "incroyable", "choc", "révolution" ou "scandale" sauf si la source les justifie.
-3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. À qualité comparable, choisis parmi les sources variées (BBC Technology, The Verge, TechCrunch, Ars Technica, Wired, Engadget, MIT Technology Review, Numerama, Korben, Frandroid, TechCabal, Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO, SARAO). Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
+3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. Pour l'actualité technologique généraliste, utilise uniquement BBC Technology, Ars Technica, Wired, Engadget et MIT Technology Review. Les autres flux conservés sont spécialisés : Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO, SARAO et les trois sources dédiées à la robotique, ainsi que SETI Institute. Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie et espace. Ne force jamais une catégorie moins pertinente ou moins fiable.
 4. title : une phrase accrocheuse mais fidèle, 100 caractères maximum, sans émoji.
 5. body : 2 à 4 phrases courtes (environ 250 à 600 caractères) qui commencent par l'information essentielle. N'invente aucun impact. N'inclus ni hashtag, ni lien, ni nom de source.
 6. question : une question simple pour les lecteurs, sans présupposer de fait non confirmé.
