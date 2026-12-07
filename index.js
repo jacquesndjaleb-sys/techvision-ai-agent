@@ -54,6 +54,23 @@ const SOURCES = [
   { name: "Liberation Times – Journalisme sur les PAN", url: "https://www.liberationtimes.com/?format=rss" }
 ];
 
+// Sources conservées dans le code mais suspendues : seules les sources ci-dessous
+// sont interrogées. Les autres pourront être réactivées ultérieurement.
+const ACTIVE_SOURCE_NAMES = new Set([
+  "Neuralink & interfaces cerveau-machine",
+  "NASA Science",
+  "Space.com",
+  "European Southern Observatory",
+  "SARAO – Observatoire sud-africain de radioastronomie",
+  "SETI Institute – Recherche de vie extraterrestre",
+  "Futura Sciences – Actualités scientifiques et technologiques",
+  "GEIPAN – Enquêtes officielles sur les PAN (CNES)",
+  "The Black Vault – Archives documentaires OVNI/PAN",
+  "OpenMinds – Actualités et enquêtes ufologiques",
+  "Liberation Times – Journalisme sur les PAN"
+]);
+const ACTIVE_CATEGORIES = new Set(["sciences", "ufologie", "astronomie_espace"]);
+
 // ---------------------------------------------------------------------------
 // Utilitaires de texte et de XML
 // ---------------------------------------------------------------------------
@@ -256,13 +273,14 @@ function normalizeTitle(title) {
 // Classe les sujets pour suivre la diversité éditoriale dans l'historique.
 function classifyCategory(article) {
   const text = normalizeTitle(String(article.title || "") + " " + String(article.description || ""));
-  if (/cybersecurite|piratage|hacker|rancongiciel|ransomware|phishing|donnees personnelles|faille de securite|malware/.test(text)) return "cybersecurite";
   if (/ovni|ufo|uap|pan\b|phenomene aerospatial|phenomene aerien non identifie|geipan|mufon|observation inexpliqu|objet volant non identifi/.test(text)) return "ufologie";
-  if (/galaxie|etoile|exoplanete|asteroide|comete|trou noir|nebuleuse|voie lactee|supernova|cosmologie|univers observable/.test(text)) return "astronomie";
-  if (/nasa|esa |mission spatiale|sonde spatiale|fusee|lune|mars|satellite|orbite|exploration spatiale|station spatiale/.test(text)) return "espace";
-  if (/neuralink|interface cerveau|cerveau.machine|brain.computer|implant cerebral|neurotechnolog|neurone|neuroscien|decodage neural/.test(text)) return "sciences";
-  if (/decouverte scientifique|physique|biologie|genetique|cellule|fossile|climat|ocean|medecine|recherche scientifique|scientifique/.test(text)) return "sciences";
-  return "technologie";
+  if (/galaxie|etoile|exoplanete|asteroide|comete|trou noir|nebuleuse|voie lactee|supernova|cosmologie|univers observable|nasa|esa |mission spatiale|sonde spatiale|fusee|lune|mars|satellite|orbite|exploration spatiale|station spatiale|astronaut|telescop|observatoire/.test(text)) return "astronomie_espace";
+  if (/neuralink|interface cerveau|cerveau.machine|brain.computer|implant cerebral|neurotechnolog|neurone|neuroscien|decodage neural|decouverte scientifique|physique|biologie|genetique|cellule|fossile|climat|ocean|medecine|recherche scientifique|scientifique|evolution|paleontolog|archeolog|anthropolog|chimie|mathematique/.test(text)) return "sciences";
+  const source = String(article.source || "");
+  if (/GEIPAN|Black Vault|OpenMinds|Liberation Times/i.test(source)) return "ufologie";
+  if (/NASA Science|Space\.com|European Southern Observatory|SARAO/i.test(source)) return "astronomie_espace";
+  if (/Neuralink|SETI Institute|Futura Sciences/i.test(source)) return "sciences";
+  return "hors_perimetre";
 }
 
 // Domaines institutionnels utilisés comme sources scientifiques primaires.
@@ -315,10 +333,8 @@ function getVisualTheme(category) {
   const themes = {
     technologie: { accent: "#26c6ff", soft: "#a8eaff", label: "TECHNOLOGIE" },
     ufologie: { accent: "#91b7ff", soft: "#d5e3ff", label: "UFOLOGIE" },
-    cybersecurite: { accent: "#ff647c", soft: "#ffc0ca", label: "CYBERSÉCURITÉ" },
     sciences: { accent: "#ffc45c", soft: "#ffe3a6", label: "SCIENCES" },
-    astronomie: { accent: "#b69aff", soft: "#dfd2ff", label: "ASTRONOMIE" },
-    espace: { accent: "#4de0d0", soft: "#b6fff5", label: "ESPACE" }
+    astronomie_espace: { accent: "#4de0d0", soft: "#b6fff5", label: "ASTRONOMIE & ESPACE" }
   };
   return themes[category] || themes.technologie;
 }
@@ -511,7 +527,7 @@ function buildPrompt(articles, recentSources, recentCategories) {
     image_disponible: Boolean(article.feedImage)
   }));
 
-  return `Tu es le rédacteur en chef d'une page Facebook francophone consacrée à la technologie, l'informatique, l'intelligence artificielle, les sciences et les grandes découvertes sur le monde et l'Univers. Couvre aussi bien les innovations numériques que l'astronomie, les galaxies, les étoiles, les exoplanètes, les planètes, les astéroïdes, les comètes, les missions spatiales, la Terre, les océans, le climat, la physique, la biologie et les découvertes scientifiques.
+  return `Tu es le rédacteur en chef d'une page Facebook francophone consacrée à la technologie, l'informatique, l'intelligence artificielle, les sciences et les grandes découvertes sur le monde et l'Univers. Couvre exclusivement deux grands domaines : (1) sciences et ufologie ; (2) astronomie et exploration spatiale. Les autres domaines éditoriaux sont suspendus.
 
 ACTUALITÉS DISPONIBLES (JSON) :
 ${JSON.stringify(list, null, 2)}
@@ -537,7 +553,7 @@ RÈGLES DE FIABILITÉ ET DE VÉRIFICATION :
 RÈGLES ÉDITORIALES :
 1. Écris en français naturel et clair, même si l'article est en anglais. Conserve les noms propres et les noms de produits.
 2. Ton journalistique neutre, précis et accessible. Pas d'exagération ni de mots comme "incroyable", "choc", "révolution" ou "scandale" sauf si la source les justifie.
-3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. Pour l'actualité technologique généraliste, utilise uniquement BBC Technology, Ars Technica, Wired, Engadget et MIT Technology Review. Les autres flux conservés sont spécialisés : Futura Sciences pour les sciences et technologies, Neuralink & interfaces cerveau-machine, NASA Science, Space.com, ESO, SARAO, les trois sources dédiées à la robotique, SETI Institute et les quatre sources d'ufologie (GEIPAN, The Black Vault, OpenMinds et Liberation Times). Pour l'ufologie, distingue toujours les enquêtes officielles, les archives, les témoignages et les analyses journalistiques. Un PAN/OVNI non identifié ne constitue pas une preuve d'origine extraterrestre. Attribue clairement les affirmations à leur source et ne transforme jamais une hypothèse, un témoignage ou une déclaration en fait établi. Un document déclassifié prouve l'existence du document, pas automatiquement l'interprétation qui en est faite. Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Fais tourner technologie, cybersecurite, sciences, astronomie, espace et ufologie. Ne force jamais une catégorie moins pertinente ou moins fiable.
+3. DIVERSITÉ DES SOURCES OBLIGATOIRE : sélectionne uniquement les articles avec source_prioritaire=true. Les articles source_prioritaire=false proviennent des deux dernières sources utilisées : ne les sélectionne PAS lorsqu'une source alternative existe. Ne privilégie donc pas automatiquement NASA. Les seules sources actives sont Neuralink, Futura Sciences et SETI Institute pour les sciences ; GEIPAN, The Black Vault, OpenMinds et Liberation Times pour l'ufologie ; NASA Science, Space.com, ESO et SARAO pour l'astronomie et l'exploration spatiale. Toutes les autres sources sont en quarantaine et ne doivent pas être utilisées. Pour l'ufologie, distingue toujours les enquêtes officielles, les archives, les témoignages et les analyses journalistiques. Un PAN/OVNI non identifié ne constitue pas une preuve d'origine extraterrestre. Attribue clairement les affirmations à leur source et ne transforme jamais une hypothèse, un témoignage ou une déclaration en fait établi. Un document déclassifié prouve l'existence du document, pas automatiquement l'interprétation qui en est faite. Préfère un article avec image si cela ne réduit pas la fiabilité. Évite la même catégorie que les deux dernières publications si une autre actualité comparable existe. Limite strictement chaque publication aux deux domaines actifs : sciences et ufologie, ou astronomie et exploration spatiale. Alterne entre ces deux domaines lorsque des actualités fiables sont disponibles. Ne sélectionne jamais un sujet technologique généraliste, de cybersécurité ou de robotique.
 4. title : une phrase accrocheuse mais fidèle, 100 caractères maximum, sans émoji.
 5. body : 2 à 4 phrases courtes (environ 250 à 600 caractères) qui commencent par l'information essentielle. N'invente aucun impact. N'inclus ni hashtag, ni lien, ni nom de source.
 6. question : une question simple pour les lecteurs, sans présupposer de fait non confirmé.
@@ -831,10 +847,13 @@ async function main() {
     throw new Error("La clé GEMINI_API_KEY est absente. Vérifie les variables d'environnement.");
   }
 
-  console.log(`\nÉtape 1 : Lecture de ${SOURCES.length} sources...`);
-  const results = await Promise.all(SOURCES.map(getNews));
+  const activeSources = SOURCES.filter(source => ACTIVE_SOURCE_NAMES.has(source.name));
+  console.log(`\nÉtape 1 : Lecture de ${activeSources.length} sources actives sur ${SOURCES.length} configurées...`);
+  const suspendedCount = SOURCES.length - activeSources.length;
+  console.log(`Sources en quarantaine : ${suspendedCount} (conservées dans le code, non interrogées).`);
+  const results = await Promise.all(activeSources.map(getNews));
   const allNews = results.flat();
-  const activeSources = results.filter(list => list.length > 0).length;
+  const respondingSources = results.filter(list => list.length > 0).length;
 
   if (allNews.length === 0) {
     throw new Error("Aucune actualité n'a pu être récupérée. Vérifie les flux RSS et la connexion réseau.");
@@ -850,6 +869,8 @@ async function main() {
   for (const item of allNews) {
     const key = normalizeTitle(item.title);
     const tooOld = item.timestamp && item.timestamp < oldestAllowed;
+    const category = classifyCategory(item);
+    if (!ACTIVE_CATEGORIES.has(category)) continue;
     if (tooOld || seenLinks.has(item.link) || seenTitles.has(key)) continue;
     if (!unique.has(item.link)) unique.set(item.link, item);
   }
