@@ -532,7 +532,7 @@ function buildPrompt(articles, recentSources, recentCategories, publishedHistory
     title: entry.title,
     source: entry.source || "",
     date: entry.date || "",
-    category: entry.category || classifyCategory({ title: entry.title || "", source: entry.source || "" })
+    category: classifyCategory({ title: entry.title || "", source: entry.source || "" })
   }));
 
   return `Tu es le rédacteur en chef d'une page Facebook francophone consacrée à la technologie, l'informatique, l'intelligence artificielle, les sciences et les grandes découvertes sur le monde et l'Univers. Couvre exclusivement deux grands domaines : (1) sciences et ufologie ; (2) astronomie et exploration spatiale. Les autres domaines éditoriaux sont suspendus.
@@ -883,7 +883,7 @@ async function main() {
   const publishedHistory = history.filter(entry =>
     entry.published === true &&
     Date.parse(entry.date || "") >= duplicateCutoff &&
-    ACTIVE_CATEGORIES.has(entry.category || classifyCategory({ title: entry.title || "", source: entry.source || "" }))
+    ACTIVE_CATEGORIES.has(classifyCategory({ title: entry.title || "", source: entry.source || "" }))
   );
   const seenLinks = new Set(publishedHistory.map(entry => entry.link).filter(Boolean));
   const seenTitles = new Set(publishedHistory.map(entry => normalizeTitle(entry.title || "")));
