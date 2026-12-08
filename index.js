@@ -26,6 +26,7 @@ const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 
 const HISTORY_FILE = path.join("data", "history.json");
 const HISTORY_LIMIT = 200;
+const DUPLICATE_PROTECTION_DAYS = 30;
 const PUBLICATION_FILE = "publication.md";
 
 const USER_AGENT =
@@ -511,7 +512,7 @@ const RESPONSE_SCHEMA = {
   required: ["blocked", "reason", "article_id", "title", "body", "question", "hashtags", "visual_headline"]
 };
 
-function buildPrompt(articles, recentSources, recentCategories) {
+function buildPrompt(articles, recentSources, recentCategories, publishedHistory = []) {
   // Évite strictement les deux dernières sources si des alternatives fiables existent.
   const sourcesToAvoid = new Set(recentSources.slice(-2));
   const hasAlternativeSources = articles.some(article => !sourcesToAvoid.has(article.source));
@@ -527,7 +528,17 @@ function buildPrompt(articles, recentSources, recentCategories) {
     image_disponible: Boolean(article.feedImage)
   }));
 
+  const publicationHistory = publishedHistory.map(entry => ({
+    title: entry.title,
+    source: entry.source || "",
+    date: entry.date || "",
+    category: entry.category || classifyCategory({ title: entry.title || "", source: entry.source || "" })
+  }));
+
   return `Tu es le rédacteur en chef d'une page Facebook francophone consacrée à la technologie, l'informatique, l'intelligence artificielle, les sciences et les grandes découvertes sur le monde et l'Univers. Couvre exclusivement deux grands domaines : (1) sciences et ufologie ; (2) astronomie et exploration spatiale. Les autres domaines éditoriaux sont suspendus.
+
+HISTORIQUE DES PUBLICATIONS FACEBOOK DES 30 DERNIERS JOURS (JSON) :
+${JSON.stringify(publicationHistory, null, 2)}
 
 ACTUALITÉS DISPONIBLES (JSON) :
 ${JSON.stringify(list, null, 2)}
@@ -537,6 +548,13 @@ ${recentSources.length ? recentSources.join(", ") : "aucune"}
 
 CATÉGORIES DES DERNIÈRES PUBLICATIONS :
 ${recentCategories.length ? recentCategories.join(", ") : "aucune"}
+
+RÈGLES ANTI-DOUBLON OBLIGATOIRES :
+1. Compare chaque actualité disponible à l'historique des publications Facebook des 30 derniers jours.
+2. Identifie le sujet réel et l'événement central, pas seulement les mots du titre. Deux articles sont des doublons s'ils décrivent le même événement, la même annonce, la même découverte, la même mission ou le même résultat, même si les titres, les formulations, les médias et les URLs diffèrent.
+3. Ne sélectionne JAMAIS un article qui reprend substantiellement une actualité déjà publiée sur TechVision pendant cette période. Une simple mise à jour mineure ou un nouvel article sur le même événement ne suffit pas à justifier une nouvelle publication.
+4. Une nouvelle étape réellement distincte d'une mission ou une nouvelle découverte indépendante peut être traitée, à condition que les faits centraux soient nouveaux et clairement distincts de l'historique.
+5. Si certaines actualités sont des doublons, ignore-les et choisis une autre actualité non publiée. Si toutes les actualités disponibles sont des doublons ou si aucune ne se distingue clairement, réponds avec blocked = true et explique brièvement que les sujets disponibles ont déjà été publiés récemment sur TechVision.
 
 RÈGLES DE FIABILITÉ ET DE VÉRIFICATION :
 1. Utilise exclusivement les faits explicitement présents dans le titre et la description de l'article choisi. Les autres articles ne servent qu'à vérifier si le même fait est rapporté indépendamment.
@@ -861,8 +879,14 @@ async function main() {
   console.log(`\nTotal : ${allNews.length} actualités issues de ${activeSources} sources.`);
 
   const history = loadHistory();
-  const seenLinks = new Set(history.map(entry => entry.link));
-  const seenTitles = new Set(history.map(entry => normalizeTitle(entry.title || "")));
+  const duplicateCutoff = Date.now() - DUPLICATE_PROTECTION_DAYS * 24 * 60 * 60 * 1000;
+  const publishedHistory = history.filter(entry =>
+    entry.published === true &&
+    Date.parse(entry.date || "") >= duplicateCutoff &&
+    ACTIVE_CATEGORIES.has(entry.category || classifyCategory({ title: entry.title || "", source: entry.source || "" }))
+  );
+  const seenLinks = new Set(publishedHistory.map(entry => entry.link).filter(Boolean));
+  const seenTitles = new Set(publishedHistory.map(entry => normalizeTitle(entry.title || "")));
   const oldestAllowed = Date.now() - MAX_ARTICLE_AGE_HOURS * 3600 * 1000;
 
   const unique = new Map();
@@ -911,7 +935,7 @@ async function main() {
   const recentEntries = history.slice(-5);
   const recentSources = recentEntries.map(entry => entry.source).filter(Boolean);
   const recentCategories = recentEntries.map(entry => entry.category || classifyCategory({ title: entry.title || "" }));
-  const result = await askGemini(buildPrompt(articles, recentSources, recentCategories), articles.length);
+  const result = await askGemini(buildPrompt(articles, recentSources, recentCategories, publishedHistory), articles.length);
 
   if (result.blocked) {
     const message = `PUBLICATION BLOQUÉE : informations insuffisantes ou à vérifier auprès de la source.${
