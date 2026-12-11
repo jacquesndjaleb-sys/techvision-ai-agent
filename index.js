@@ -728,14 +728,25 @@ function formatHashtags(hashtags = []) {
   return [...new Set(tags)].slice(0, 5).join(" ");
 }
 
-// Le lien et le nom de la source viennent du flux, jamais du modèle : ils sont donc toujours exacts.
+// Supprime les URL et les liens Markdown du texte destiné à Facebook.
+function removeLinks(value = "") {
+  return String(value)
+    .replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/gi, "$1")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/www\.\S+/gi, "")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+// Le nom de la source reste indiqué, mais aucun lien de site n'apparaît dans le post.
 function buildPost(result, article) {
   return [
-    result.title.trim(),
-    result.body.trim(),
-    result.question.trim(),
+    removeLinks(result.title),
+    removeLinks(result.body),
+    removeLinks(result.question),
     formatHashtags(result.hashtags),
-    `Source : ${article.source}`
+    `Source : ${removeLinks(article.source)}`
   ]
     .filter(Boolean)
     .join("\n\n");
