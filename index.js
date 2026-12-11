@@ -741,12 +741,13 @@ function removeLinks(value = "") {
 
 // Le nom de la source reste indiqué, mais aucun lien de site n'apparaît dans le post.
 function buildPost(result, article) {
+  // Le nom et le lien de la source ne figurent pas dans le texte Facebook.
+  // Le nom de la source reste affiché uniquement sur l'image d'illustration.
   return [
     removeLinks(result.title),
     removeLinks(result.body),
     removeLinks(result.question),
-    formatHashtags(result.hashtags),
-    `Source : ${removeLinks(article.source)}`
+    formatHashtags(result.hashtags)
   ]
     .filter(Boolean)
     .join("\n\n");
